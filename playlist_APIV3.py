@@ -6,6 +6,7 @@ from bs4 import BeautifulSoup
 import sys
 import requests, json
 from urllib3.util.retry import Retry
+from autoindent import Indent
 from zoneinfo import ZoneInfo
 
 class Program():
@@ -21,7 +22,8 @@ class Program():
         self.dateFormats = dateFormats
         self.loggingfile = None
         self.resultfile = None
-        self.sessionGoogleApis = None                
+        self.sessionGoogleApis = None
+        self.indentReply = 4
         
         self.start()
         
@@ -324,8 +326,13 @@ class Program():
                             soup = BeautifulSoup(text, "html.parser")
                             textComment = soup.get_text()
 
-                            print(publish_dateString + update_dateString + " " + author + " (" + channelId + ")" + " : " + textComment)
-                            fcomment.write(publish_dateString + update_dateString + " " + author + " (" + channelId + ")" + " : " + textComment)
+                            lineComment = publish_dateString + update_dateString + " " + author + " (" + channelId + ")" + " : " + textComment
+                            print(lineComment)
+                            # Indent each reply to be sure to visually identify replies to comment.
+                            # Because replies number can't be different from displayed replies (eg blocked user).
+                            indent_line = Indent()
+                            indent_line.add(lineComment, self.indentReply)
+                            fcomment.write(str(indent_line))
                             fcomment.write("\n")
                             lastParentReplies = idComment
                             
@@ -523,7 +530,7 @@ class Program():
             nextPageToken = playlistItems_json.get('nextPageToken')
             itemsPlaylist = playlistItems_json.get('items')
 
-            # Get additional infos of video, 50 at once to optimize quota
+            # Get additional infos of videos, 50 at once to optimize quota
             videosWithInfosList = {}
             if len(itemsPlaylist) > 0:
                 videoIdListChunk = []
