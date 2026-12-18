@@ -9,8 +9,9 @@ import magic, mimetypes
 from zoneinfo import ZoneInfo
 
 class Program():
-    def __init__(self, idsVideo, getThumbnail, youtubeKey, tz, output_dirs, dateFormats):
+    def __init__(self, idsVideo, videosListName, getThumbnail, youtubeKey, tz, output_dirs, dateFormats):
         self.idsVideo = idsVideo
+        self.videosListName = videosListName
         self.getThumbnail = getThumbnail
         self.youtubeKey = youtubeKey
         self.tzinfo = ZoneInfo(tz)
@@ -132,13 +133,22 @@ class Program():
             print("Error cleaning up : " + str(e))
     
     def main(self):
+        print(f"List : {self.videosListName}")
+        self.writelog(f"List : {self.videosListName}")
+        self.writeresult(f"List : {self.videosListName}")
+        self.writeresult("\n")
+        print(f"idsVideo : {self.idsVideo}")
+        self.writelog(f"idsVideo : {self.idsVideo}")
+        self.writeresult(f"idsVideo : {self.idsVideo}")        
+        self.writeresult("\n\n")
+        
         num_videos_processed = 0
         videosList = self.idsVideo
         num_videosList = len(videosList)
         print(f"Videos : {num_videosList}")
         self.writelog(f"Videos : {num_videosList}")
 
-        # Get additional infos of video, 50 at once to optimize quota
+        # Get additional infos of videos, 50 at once to optimize quota
 
         # Create a new dict videosWithInfosList that will store videoId as key and youtube data api values as value
         videosWithInfosList = {}
@@ -328,6 +338,7 @@ if __name__ == "__main__":
     }
     # Youtube
     idsVideo = ['', '']
+    videosListName = "List name"
     getThumbnail = False
     youtubeKey = '' # YouTube API Key from Google Cloud, see https://helano.github.io/help.html
 
@@ -336,6 +347,6 @@ if __name__ == "__main__":
     dateFormats = {"dateString": "%d/%m/%Y %H:%M:%S", "dateDBString": "%Y-%m-%d %H:%M:%S", "dateFileString": "%d%m%Y%H%M%S"}
 
     # Launch
-    program = Program(idsVideo, getThumbnail, youtubeKey, tz, output_dirs, dateFormats)
+    program = Program(idsVideo, videosListName, getThumbnail, youtubeKey, tz, output_dirs, dateFormats)
     program.main()
 
