@@ -403,10 +403,15 @@ class Program():
                                 soup = BeautifulSoup(text, "html.parser")
                                 textComment = soup.get_text()
 
-                                print(publish_dateString + update_dateString + " " + author + " (" + channelId + ")" + " : " + textComment)
-                                fcomment.write(publish_dateString + update_dateString + " " + author + " (" + channelId + ")" + " : " + textComment)
-                                lastParentReplies = idComment
+                                lineComment = publish_dateString + update_dateString + " " + author + " (" + channelId + ")" + " : " + textComment
+                                print(lineComment)
+                                # Indent each reply to be sure to visually identify replies to comment.
+                                # Because replies number can't be different from displayed replies (eg blocked user).
+                                indent_line = Indent()
+                                indent_line.add(lineComment, self.indentReply)
+                                fcomment.write(str(indent_line))
                                 fcomment.write("\n")
+                                lastParentReplies = idComment
 
                             # Get continue token
                             if "nextPageToken" in replies_json:
